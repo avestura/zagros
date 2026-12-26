@@ -10,7 +10,7 @@ They are organised in **families**. Type a family keyword and some text, and the
 |---|---|---|
 | Text | `text`, `t`, `str`, `case`, `slug` | `text Hello World`, `case helloWorld` |
 | Lines | `lines` | `lines` with a list on the clipboard: sort, unique, join, CSV |
-| Numbers | `num`, `number`, `n`, `base`, `bits` | `num 255`, `num 0xff + 0b101`, `hex ff` |
+| Numbers | `num`, `number`, `n`, `commas`, `words`, `sci`, `base`, `bits` | `commas 1000000`, `num 255`, `num 0xff + 0b101`, `hex ff` |
 | Math | `math`, `stats`, `percent` | `math 2(3+4)^2`, `stats 3 5 8 13`, `percent 15% of 80` |
 | Encode | `enc`, `encode`, `dec`, `decode`, `b64`, `url`, `html`, `hex`, `punycode`, `esc` | `b64 hello`, `url a b&c`, `punycode m端nchen.de` |
 | Hash | `hash`, `md5`, `sha256`, `crc` | `hash hello`, `sha256 hello` (digests and checksums; HMAC, PBKDF2, bcrypt, scrypt and Argon2 are in the [extension API](extensions/tools-hash.md) only) |
@@ -34,6 +34,11 @@ Many single functions have a keyword of their own (`lower HELLO`, `roman 1994`, 
 - **Automatic answers.** Without a keyword, an IP or CIDR, a `0x`/`0b` expression, a UUID, a 10 or 13 digit unix timestamp, or a JWT is recognised and answered directly.
 
 ## No keyword needed
+
+Type `1000000` and press `Tab` on **Number**. By default, the first results are
+`1,000,000`, `one million` and `1.000e+6`. Press `Enter` to copy the selected
+value. The comma format preserves the sign and all fractional digits, so
+`-12345.6700` becomes `-12,345.6700`. For just that format, type `commas 12345`.
 
 Type a number or any text and a few rows at the bottom of the list offer the tool families for it, for example `String hello`, `Encode hello` and `Hash hello` (or `Number 14`, `Encode 14`, `Hash 14`). Press `Tab` on one to open that family for the input, with every variant, so Base64 and the checksums are one keypress away without knowing `b64` or `sha256`. When the input looks like something specific the matching family comes first: `Network` for an IP, CIDR, MAC, domain or URL, `Date` for an ISO date or unix timestamp, `ID` for a UUID, `Lines` for several lines. At most four such rows share the bottom of the list with the web search row, and they never push out more than half of a short list. The keywords above are shortcuts to the same place. The rows are interface only: extensions get the same functions through the tools modules and the scope mechanism, so no new API or permission is involved.
 

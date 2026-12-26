@@ -4,12 +4,32 @@ package builtin
 
 import (
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 	"unsafe"
+
+	win "golang.org/x/sys/windows"
 )
+
+// Use the installed Windows copy, independent of the working directory and PATH.
+func systemToolPath(file string) string {
+	directory := win.GetSystemDirectory
+	if file == "regedit.exe" || file == "explorer.exe" {
+		directory = win.GetSystemWindowsDirectory
+	}
+	dir, err := directory()
+	if err != nil {
+		return ""
+	}
+	path := filepath.Join(dir, file)
+	if !fileExists(path) {
+		return ""
+	}
+	return path
+}
 
 var (
 	user32   = syscall.NewLazyDLL("user32.dll")

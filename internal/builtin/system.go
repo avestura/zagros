@@ -4,7 +4,9 @@ import (
 	"context"
 	"net"
 	"os/exec"
+	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/avestura/zagros/internal/core"
 )
@@ -39,17 +41,78 @@ func newSystem() *system {
 		{"sign out log off logoff", "Sign out", "End the current session", runCmd("shutdown", "/l"), true},
 		{"empty recycle bin trash", "Empty Recycle Bin", "Permanently delete trashed files",
 			runCmd("powershell.exe", "-NoProfile", "-Command", "Clear-RecycleBin -Force -ErrorAction SilentlyContinue"), true},
-		{"task manager taskmgr", "Task Manager", "Open Task Manager", core.Action{Kind: "run", Target: "taskmgr.exe"}, false},
 		{"settings", "Settings", "Open Windows Settings", core.Action{Kind: "open", Target: "ms-settings:"}, false},
-		{"control panel", "Control Panel", "Open Control Panel", core.Action{Kind: "run", Target: "control.exe"}, false},
-		{"services", "Services", "Open the Services console", core.Action{Kind: "open", Target: "services.msc"}, false},
-		{"device manager devices", "Device Manager", "Open Device Manager", core.Action{Kind: "open", Target: "devmgmt.msc"}, false},
 		{"dark mode light mode theme toggle", "Toggle dark mode", "Switch Windows between light and dark",
 			core.Action{Kind: "func", Func: toggleDarkMode}, false},
 		{"flush dns", "Flush DNS cache", "ipconfig /flushdns", runCmd("ipconfig", "/flushdns"), false},
 	}
 	return s
 }
+
+// Resolve a fixed list of Windows Run commands once. Some consoles are
+// available only on certain editions of Windows.
+var systemTools = sync.OnceValue(func() []core.Item {
+	var items []core.Item
+	for _, tool := range []struct{ id, file, label string }{
+		{"winver", "winver.exe", "About Windows (version and build)"},
+		{"msinfo32", "msinfo32.exe", "System Information"},
+		{"msconfig", "msconfig.exe", "System Configuration"},
+		{"dxdiag", "dxdiag.exe", "DirectX Diagnostic Tool"},
+		{"regedit", "regedit.exe", "Registry Editor"},
+		{"task", "taskmgr.exe", "Task Manager"},
+		{"control", "control.exe", "Control Panel"},
+		{"cmd", "cmd.exe", "Command Prompt"},
+		{"powershell", "WindowsPowerShell/v1.0/powershell.exe", "Windows PowerShell"},
+		{"explorer", "explorer.exe", "File Explorer"},
+		{"notepad", "notepad.exe", "Notepad"},
+		{"calc", "calc.exe", "Calculator"},
+		{"mstsc", "mstsc.exe", "Remote Desktop Connection"},
+		{"resmon", "resmon.exe", "Resource Monitor"},
+		{"perfmon", "perfmon.exe", "Performance Monitor"},
+		{"cleanmgr", "cleanmgr.exe", "Disk Cleanup"},
+		{"optionalfeatures", "optionalfeatures.exe", "Turn Windows features on or off"},
+		{"netplwiz", "netplwiz.exe", "User Accounts"},
+		{"charmap", "charmap.exe", "Character Map"},
+		{"osk", "osk.exe", "On-Screen Keyboard"},
+		{"magnify", "magnify.exe", "Magnifier"},
+		{"mmc", "mmc.exe", "Microsoft Management Console"},
+		{"services", "services.msc", "Services"},
+		{"device", "devmgmt.msc", "Device Manager"},
+		{"diskmgmt", "diskmgmt.msc", "Disk Management"},
+		{"compmgmt", "compmgmt.msc", "Computer Management"},
+		{"eventvwr", "eventvwr.msc", "Event Viewer"},
+		{"taskschd", "taskschd.msc", "Task Scheduler"},
+		{"gpedit", "gpedit.msc", "Local Group Policy Editor"},
+		{"secpol", "secpol.msc", "Local Security Policy"},
+		{"lusrmgr", "lusrmgr.msc", "Local Users and Groups"},
+		{"certmgr", "certmgr.msc", "User Certificates"},
+		{"wf", "wf.msc", "Windows Defender Firewall with Advanced Security"},
+		{"appwiz", "appwiz.cpl", "Programs and Features"},
+		{"ncpa", "ncpa.cpl", "Network Connections"},
+		{"sysdm", "sysdm.cpl", "System Properties"},
+		{"mmsys", "mmsys.cpl", "Sound"},
+		{"powercfg", "powercfg.cpl", "Power Options"},
+		{"timedate", "timedate.cpl", "Date and Time"},
+		{"firewall", "firewall.cpl", "Windows Defender Firewall"},
+		{"inetcpl", "inetcpl.cpl", "Internet Properties"},
+		{"intl", "intl.cpl", "Region"},
+		{"main", "main.cpl", "Mouse Properties"},
+	} {
+		path := systemToolPath(tool.file)
+		if path == "" {
+			continue
+		}
+		kind := "open"
+		if filepath.Ext(tool.file) == ".exe" {
+			kind = "run"
+		}
+		items = append(items, core.Item{
+			ID: "system:" + tool.id, Title: filepath.Base(tool.file), Subtitle: tool.label,
+			Category: "System", Icon: path, Action: core.Action{Kind: kind, Target: path},
+		})
+	}
+	return items
+})
 
 func (s *system) Ranked() bool       { return false }
 func (s *system) Keywords() []string { return []string{"ip"} }
@@ -77,6 +140,22 @@ func (s *system) Query(ctx context.Context, q string) []core.Item {
 			a := it.Action
 			a.Extra = map[string]string{"confirm": "1"}
 			it.Action = a
+		}
+		out = append(out, it)
+	}
+	// The catalog scores titles. Put the matching name first and keep the
+	// other name visible, with the same ID and action either way.
+	lower := strings.ToLower(q)
+	for _, it := range systemTools() {
+		name, _, _ := strings.Cut(it.Title, ".")
+		if lower == name || lower == it.Title {
+			return []core.Item{it}
+		}
+		if !strings.HasPrefix(it.Title, lower) {
+			if !subseq(lower, it.Subtitle) {
+				continue
+			}
+			it.Title, it.Subtitle = it.Subtitle, it.Title
 		}
 		out = append(out, it)
 	}

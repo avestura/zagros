@@ -228,6 +228,10 @@ def on_scope(ctx, scope_id, query, data):
 | `action_run(cmd, args=[])` | start a program | `process.run` |
 | `action_call(name, data=None)` | call `on_execute` | none |
 
+For example, an item with `action=action_run("winver.exe")` opens About Windows
+on Enter. Declare `process.run:winver` in the manifest and obtain the user's
+approval. The built-in System shortcuts grant no permissions to extensions.
+
 ### http (permission `network`)
 
 | Function | Effect |
@@ -648,6 +652,13 @@ base conversion, encodings, hashes, encryption, random values, IDs, regex,
 subnet math, dates, extractors). They need no permission. The reference is
 generated from the registry: [Built-in tools API](tools.md). The same functions
 power the launcher's [tool families](../tools.md).
+
+To show the same formats as the Numbers scope, call
+`num.add_thousands_separators("1000000")` for `1,000,000`,
+`num.number_to_words("1000000")` for `one million`, or
+`num.scientific("1000000")` for `1.000e+6`. You can display these values in
+`on_scope` without permissions. Copying one with `action_copy` requires
+`clipboard.write`.
 
 Nine more modules work on structured data and are also pure: `yaml`, `toml`,
 `csv`, `xml` and `html` parse text into dicts and lists and write them back;

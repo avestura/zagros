@@ -401,8 +401,9 @@ func init() {
 			return err == nil
 		}))
 
+	// Negative orders put grouping, words and scientific notation before base_all (0).
 	reg("number_to_words", "Number to words", "Spells a whole number as English words (1234 gives \"one thousand two hundred thirty-four\"). Supports negatives (\"minus\") and any size below 10^39 (up to undecillions); pass the number as a decimal string. Set ordinal for ordinal words (\"first\", \"twenty-first\").",
-		"str", `num.number_to_words("1234")`, 5, "number words spell out english say text name cardinal ordinal check writing",
+		"str", `num.number_to_words("1234")`, -2, "number words spell out english say text name cardinal ordinal check writing",
 		[]P{rs("value", "Integer, decimal string."), os("lang", "Language; only \"en\" is supported.", "en", "en"), ob("ordinal", "Return ordinal words (first, second, ...).", false)},
 		func(a tools.Args) (any, error) {
 			if l := strings.ToLower(a.Str("lang")); l != "en" && l != "" {
@@ -479,7 +480,7 @@ func init() {
 		}, accepts(parsesDec))
 
 	reg("add_thousands_separators", "Add thousands separators", "Groups the integer part of a plain decimal number into threes with a separator: 1234567.891 becomes 1,234,567.891. Existing commas, spaces and underscores are removed first; the fraction is untouched.",
-		"str", `num.add_thousands_separators("1234567.891")`, 9, "thousands separator comma group digits format number commas",
+		"str", `num.add_thousands_separators("1234567.891")`, -3, "thousands separator comma group digits format number commas",
 		[]P{rs("value", "Plain decimal number."), os("sep", "Separator text.", ","), oi("group", "Digits per group.", 3)},
 		func(a tools.Args) (any, error) {
 			g, err := intIn("group", a.Int("group"), 1, 100)
@@ -511,7 +512,7 @@ func init() {
 		}, accepts(func(s string) bool { return strings.ContainsAny(s, ", _'") && len(s) < 100 }))
 
 	reg("scientific", "Scientific notation", "Writes a number in scientific notation with `digits` digits after the point (123456789 with digits=3 gives 1.235e+8). Accepts decimals, fractions and exponents; works for huge integers.",
-		"str", `num.scientific("123456789", 3)`, 11, "scientific notation exponent e standard form engineering mantissa",
+		"str", `num.scientific("123456789", 3)`, -1, "scientific notation exponent e standard form engineering mantissa",
 		[]P{rs("value", "Number."), oi("digits", "Digits after the decimal point (0..200).", 3)},
 		func(a tools.Args) (any, error) {
 			d, err := intIn("digits", a.Int("digits"), 0, 200)

@@ -240,6 +240,20 @@ def on_query(ctx, q):
 	}
 }
 
+func TestScopedWindowsCommandAction(t *testing.T) {
+	script := `
+def on_query(ctx, q):
+    return [item("cmd", q, action = action_run(q + ".exe"))]
+`
+	e := openStarted(t, baseManifest+`permissions = ["process.run:winver"]`, script, []Permission{"process.run:winver"}, Options{})
+	for _, tc := range []struct{ query, kind string }{{"winver", "run"}, {"regedit", "none"}} {
+		rows, err := e.Query(context.Background(), tc.query)
+		if err != nil || len(rows) != 1 || rows[0].Action.Kind != tc.kind {
+			t.Errorf("%s with process.run:winver: %v %+v", tc.query, err, rows)
+		}
+	}
+}
+
 func TestHostFunctionsDenied(t *testing.T) {
 	calls := map[string]string{
 		"http":      `http.get("https://api.github.com/x")`,
@@ -767,6 +781,29 @@ def on_scope(ctx, scope_id, query, data):
 	got, err := NewProvider(e).e.QueryScope(context.Background(), *sc, "xyz")
 	if err != nil || len(got) != 1 || got[0].Title != "engines:xyz:go" {
 		t.Fatalf("on_scope result: %v %+v", err, got)
+	}
+}
+
+func TestNumberFormatsInExtensionScope(t *testing.T) {
+	script := `
+def on_query(ctx, query):
+    return [item("n", "Number", scope = scope("formats", "Numbers", query = query))]
+
+def on_scope(ctx, scope_id, query, data):
+    return [item("grouped", num.add_thousands_separators(query)),
+            item("words", num.number_to_words(query)),
+            item("sci", num.scientific(query))]
+`
+	e := openStarted(t, baseManifest, script, nil, Options{})
+	ctx := context.Background()
+	items, err := e.Query(ctx, "1000000")
+	if err != nil || len(items) != 1 || items[0].Scope == nil {
+		t.Fatalf("number scope: %v %+v", err, items)
+	}
+	sc := *items[0].Scope
+	rows, err := e.QueryScope(ctx, sc, sc.Query)
+	if err != nil || len(rows) != 3 || rows[0].Title != "1,000,000" || rows[1].Title != "one million" || rows[2].Title != "1.000e+6" {
+		t.Fatalf("number formats without permissions: %v %+v", err, rows)
 	}
 }
 

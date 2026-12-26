@@ -104,6 +104,68 @@ func TestScopeListsTheWholeFamily(t *testing.T) {
 	}
 }
 
+func TestNumberTabShowsReadableFormats(t *testing.T) {
+	cat := core.NewCatalog(nil)
+	cat.Register(toolsProvider(t))
+	ctx := context.Background()
+	for _, tc := range []struct{ input, grouped string }{
+		{"1000000", "1,000,000"},
+		{"-1234567.8900", "-1,234,567.8900"},
+		{"+1000", "+1,000"},
+		{"1_234_567", "1,234,567"},
+		{"9007199254740993", "9,007,199,254,740,993"},
+	} {
+		root := cat.Query(ctx, tc.input)
+		if len(root) == 0 || root[0].Scope == nil || root[0].Scope.ID != "tools.num" || root[0].Scope.Query != tc.input {
+			t.Fatalf("%q: expected a Number scope with the original input, got %+v", tc.input, root)
+		}
+		sc := *root[0].Scope
+		rows := cat.QueryScope(ctx, sc, sc.Query)
+		if len(rows) == 0 || rows[0].Title != tc.grouped {
+			t.Errorf("%q: expected %q first, got\n%s", tc.input, tc.grouped, joined(rows[:min(len(rows), 8)]))
+			continue
+		}
+		if a := rows[0].Action; a.Kind != "copy" || a.Target != tc.grouped || a.Extra["nohistory"] != "1" {
+			t.Errorf("%q: wrong copy action %+v", tc.input, a)
+		}
+		if tc.input == "1000000" {
+			first := joined(rows[:min(len(rows), 8)])
+			for _, want := range []string{"one million", "Scientific notation"} {
+				if !strings.Contains(first, want) {
+					t.Errorf("missing %q on the first page:\n%s", want, first)
+				}
+			}
+			if !strings.Contains(joined(rows), "F4240") || strings.Count(joined(rows), "1,000,000 |") != 1 {
+				t.Error("keep the base conversions and list the grouped value only once")
+			}
+		}
+	}
+}
+
+func TestNumberConversionsKeepTheirPriority(t *testing.T) {
+	cat := core.NewCatalog(nil)
+	cat.Register(toolsProvider(t))
+	ctx := context.Background()
+	for _, tc := range []struct{ query, first string }{
+		{"num 1000000", "tools:num.add_thousands_separators"},
+		{"base 1000000", "tools:num.base_all:"},
+		{"bits 1000000", "tools:num.bits_view"},
+		{"hex 1000000", "tools:num.base_all:"},
+		{"num 0xff", "tools:num.base_all:"},
+	} {
+		root := cat.Query(ctx, tc.query)
+		if len(root) == 0 || root[0].Scope == nil || !strings.HasPrefix(root[0].ID, tc.first) {
+			t.Errorf("%q: want %s first, got\n%s", tc.query, tc.first, joined(root))
+			continue
+		}
+		sc := *root[0].Scope
+		rows := cat.QueryScope(ctx, sc, sc.Query)
+		if len(rows) == 0 || !strings.HasPrefix(rows[0].ID, tc.first) {
+			t.Errorf("%q: want %s first after Tab, got\n%s", tc.query, tc.first, joined(rows[:min(len(rows), 8)]))
+		}
+	}
+}
+
 func TestSlowKDFsStayOutOfTheLiveList(t *testing.T) {
 	start := time.Now()
 	items := query(t, "hash hello key=k")
@@ -176,7 +238,7 @@ func TestDocumentedKeywordsExist(t *testing.T) {
 	for _, k := range toolsProvider(t).(interface{ Keywords() []string }).Keywords() {
 		have[k] = true
 	}
-	doc := `text t str case slug lines num number n base bits hex math stats percent enc encode dec decode b64 url html punycode esc
+	doc := `text t str case slug lines num number n commas words sci base bits hex math stats percent enc encode dec decode b64 url html punycode esc
 		hash md5 sha256 crc crypt cipher encrypt decrypt aes xor rot13 caesar rand random roll flip shuffle
 		uuid guid id ulid nanoid re regex net cidr ip subnet mac port status mime domain dt date time ts now tz epoch cron diff
 		ex extract emails domains ips urls numbers clip`

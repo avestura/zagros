@@ -16,7 +16,7 @@ Destructive actions carry `Action.Extra["confirm"] = "1"`.
 | `calc` | `=` prefix, or expression-looking input | Calculator. |
 | `password` | `pw`, `pass`, `pp`, `pin` | Password, passphrase and PIN generators. |
 | `text` | see below | Text, time, color and unit tools. |
-| `system` | fuzzy on action names, `ip` | Lock, power, shell shortcuts, dark mode, DNS, local IPs. |
+| `system` | action names, Windows commands such as `winver`, `ip` | Windows utilities, power actions, dark mode, DNS and local IPs. |
 | `websearch` | keywords from `[[web_search]]`, aliases, bare URLs | Web search, aliases, open URLs. |
 | `clipboard` | `cb [filter]` | In-memory clipboard history (opt-in). |
 | `windows` | `w [title]` | Switch to an open window. |
@@ -90,7 +90,24 @@ time (ms s min h d wk), volume (ml l gal qt pt cup floz), speed (m/s km/h mph kn
 
 ## system
 
-Type part of an action name (two or more letters). Actions marked * carry `confirm`.
+Type a Windows Run command or part of a utility's name (two or more letters).
+Press Enter to open it. For example, `winver`, `winver.exe` and `About Windows`
+all open the dialog showing your Windows version and build.
+
+| Command | Opens |
+|---|---|
+| `msinfo32`, `msconfig`, `dxdiag` | System Information, System Configuration, DirectX Diagnostic Tool |
+| `regedit`, `taskmgr`, `control` | Registry Editor, Task Manager, Control Panel |
+| `cmd`, `powershell`, `mstsc` | Command Prompt, Windows PowerShell, Remote Desktop Connection |
+| `devmgmt.msc`, `diskmgmt.msc`, `services.msc` | Device Manager, Disk Management, Services |
+| `eventvwr.msc`, `taskschd.msc`, `compmgmt.msc` | Event Viewer, Task Scheduler, Computer Management |
+| `appwiz.cpl`, `ncpa.cpl`, `sysdm.cpl` | Programs and Features, Network Connections, System Properties |
+
+The `.exe`, `.msc` and `.cpl` suffixes are optional. Zagros lists a fixed set of
+utilities installed in the Windows system folders. For commands with arguments
+use [runner](#runner), for example `> ipconfig /all`.
+
+The following actions also match by name. Actions marked * carry `confirm`.
 
 Lock, Sleep, Hibernate*, Shut down*, Restart*, Sign out*, Empty Recycle Bin*, Task Manager,
 Settings, Control Panel, Services, Device Manager, Toggle dark mode, Flush DNS cache.
@@ -132,7 +149,7 @@ Lists visible, un-cloaked top-level windows, filtered by title substring. Enter 
 
 ## tools
 
-The launcher face of the tools registry; see [Built-in tools](tools.md) for the families, keywords and the Tab scope. It takes over the keywords `uuid`, `b64`, `b64d`, `url`, `urld`, `hash`, `case`, `lorem`, `ts` and `now` from the `text` provider, which keeps `json`, `color` and `unit`. Without a keyword it adds a `Number 14` or `String hello` row after the other results; Tab on it opens that family.
+The launcher face of the tools registry. See [Built-in tools](tools.md) for the families, keywords and the Tab scope. It takes over the keywords `uuid`, `b64`, `b64d`, `url`, `urld`, `hash`, `case`, `lorem`, `ts` and `now` from the `text` provider, which keeps `json`, `color` and `unit`. Without a keyword it adds a `Number 14` or `String hello` row after the other results. Press Tab on `Number 1000000` to see `1,000,000`, `one million`, scientific notation and base conversions. Enter copies the selected value.
 
 ## update
 
@@ -152,5 +169,5 @@ The launcher face of the tools registry; see [Built-in tools](tools.md) for the 
 
 Windows-only code lives in `platform_windows.go`, `lnk_windows.go` and `everything_windows.go`;
 `platform_other.go` provides stubs so the pure logic (calc, units, passwords, text tools, parsing)
-builds and tests on any OS. The package uses only the standard `syscall` package, so it adds no
-module dependencies.
+builds and tests on any OS. The system provider uses `golang.org/x/sys/windows` to locate
+the Windows and System32 folders.

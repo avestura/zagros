@@ -83,7 +83,7 @@ var notes = []note{
 	{"num.humanize_bytes", "format a byte count", []string{"file size", "kb mb gb", "human readable size", "bytes to megabytes"}},
 	{"num.parse_bytes", "", []string{"mb to bytes", "parse file size", "size string to bytes"}},
 	{"num.format_number", "", []string{"thousands separator", "group digits", "pretty print number"}},
-	{"num.add_thousands_separators", "", []string{"commas in numbers", "format with commas"}},
+	{"num.add_thousands_separators", "add thousands separators", []string{"commas in numbers", "format with commas"}},
 	{"num.is_prime", "check for a prime number", []string{"prime test", "primality"}},
 	{"num.prime_factors", "factor a number", []string{"prime factorization", "factorise"}},
 	{"num.gcd", "greatest common divisor", []string{"gcf", "highest common factor"}},

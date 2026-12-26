@@ -10,6 +10,8 @@ import (
 
 var errUnsupported = errors.New("not supported on this platform")
 
+func systemToolPath(file string) string { return file }
+
 func clipSeq() uint32          { return 0 }
 func clipExcluded() bool       { return false }
 func clipText() (string, bool) { return "", false }

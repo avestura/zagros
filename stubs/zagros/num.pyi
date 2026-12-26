@@ -8,6 +8,43 @@ Keywords: number, base conversion, hex, binary, octal, decimal, roman numerals, 
 
 from typing import Any, Dict, List
 
+def add_thousands_separators(value: str, sep: str = ",", group: int = 3) -> str:
+    """Groups the integer part of a plain decimal number into threes with a separator: 1234567.891 becomes 1,234,567.891. Existing commas, spaces and underscores are removed first; the fraction is untouched.
+
+        value: Plain decimal number.
+        sep: Separator text.
+        group: Digits per group.
+
+    Example: num.add_thousands_separators("1234567.891")
+    Task: add thousands separators
+    Keywords: commas in numbers, format with commas, thousands, separator, comma, group, digits, format, number, commas
+    Needs: none (pure function).
+    """
+
+def number_to_words(value: str, lang: str = "en", ordinal: bool = False) -> str:
+    """Spells a whole number as English words (1234 gives "one thousand two hundred thirty-four"). Supports negatives ("minus") and any size below 10^39 (up to undecillions); pass the number as a decimal string. Set ordinal for ordinal words ("first", "twenty-first").
+
+        value: Integer, decimal string.
+        lang: Language; only "en" is supported. One of: en.
+        ordinal: Return ordinal words (first, second, ...).
+
+    Example: num.number_to_words("1234")
+    Task: write a number in words
+    Keywords: spell out number, number to text, say the number, number, words, spell, out, english, say, text, name, cardinal, ordinal, check, writing
+    Needs: none (pure function).
+    """
+
+def scientific(value: str, digits: int = 3) -> str:
+    """Writes a number in scientific notation with `digits` digits after the point (123456789 with digits=3 gives 1.235e+8). Accepts decimals, fractions and exponents; works for huge integers.
+
+        value: Number.
+        digits: Digits after the decimal point (0..200).
+
+    Example: num.scientific("123456789", 3)
+    Keywords: scientific, notation, exponent, e, standard, form, engineering, mantissa
+    Needs: none (pure function).
+    """
+
 def base_all(value: str, from_base: int = 0) -> Dict[str, str]:
     """Shows one integer in binary, octal, decimal, hex, base32, base36 and base62 at once, plus the detected input base. Auto-detects a 0x/0b/0o prefix or hex letters; pass from_base to force a base. Works on arbitrarily large integers (strings in, strings out).
 
@@ -127,19 +164,6 @@ def to_dec(value: str, from_base: int = 0) -> str:
     Needs: none (pure function).
     """
 
-def number_to_words(value: str, lang: str = "en", ordinal: bool = False) -> str:
-    """Spells a whole number as English words (1234 gives "one thousand two hundred thirty-four"). Supports negatives ("minus") and any size below 10^39 (up to undecillions); pass the number as a decimal string. Set ordinal for ordinal words ("first", "twenty-first").
-
-        value: Integer, decimal string.
-        lang: Language; only "en" is supported. One of: en.
-        ordinal: Return ordinal words (first, second, ...).
-
-    Example: num.number_to_words("1234")
-    Task: write a number in words
-    Keywords: spell out number, number to text, say the number, number, words, spell, out, english, say, text, name, cardinal, ordinal, check, writing
-    Needs: none (pure function).
-    """
-
 def to_base(value: str, from_base: int = 10, to_base: int = 16) -> str:
     """Converts an integer from one base to another (2..36 for output, 2..62 accepted for input, case-insensitive up to 36). Handles any size and a leading sign; prefixes 0x/0b/0o, underscores and spaces in the input are ignored.
 
@@ -213,18 +237,6 @@ def ordinal(value: str) -> str:
 
     Example: num.ordinal("22")
     Keywords: ordinal, suffix, 1st, 2nd, 3rd, 4th, th, st, nd, rd
-    Needs: none (pure function).
-    """
-
-def add_thousands_separators(value: str, sep: str = ",", group: int = 3) -> str:
-    """Groups the integer part of a plain decimal number into threes with a separator: 1234567.891 becomes 1,234,567.891. Existing commas, spaces and underscores are removed first; the fraction is untouched.
-
-        value: Plain decimal number.
-        sep: Separator text.
-        group: Digits per group.
-
-    Example: num.add_thousands_separators("1234567.891")
-    Keywords: commas in numbers, format with commas, thousands, separator, comma, group, digits, format, number, commas
     Needs: none (pure function).
     """
 
@@ -334,17 +346,6 @@ def strip_separators(value: str, decimal_point: str = ".") -> str:
 
     Example: num.strip_separators("1,234,567.89")
     Keywords: strip, remove, thousands, separators, commas, clean, number, normalize, parse, european
-    Needs: none (pure function).
-    """
-
-def scientific(value: str, digits: int = 3) -> str:
-    """Writes a number in scientific notation with `digits` digits after the point (123456789 with digits=3 gives 1.235e+8). Accepts decimals, fractions and exponents; works for huge integers.
-
-        value: Number.
-        digits: Digits after the decimal point (0..200).
-
-    Example: num.scientific("123456789", 3)
-    Keywords: scientific, notation, exponent, e, standard, form, engineering, mantissa
     Needs: none (pure function).
     """
 

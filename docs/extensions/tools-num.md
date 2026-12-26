@@ -6,6 +6,53 @@ No permission is needed: these are pure functions. Generated from the tools regi
 
 111 functions. Use them as `num.<name>(...)` in any extension.
 
+## num.add_thousands_separators
+
+`num.add_thousands_separators(value: str, sep: str = ",", group: int = 3) -> str`
+
+Groups the integer part of a plain decimal number into threes with a separator: 1234567.891 becomes 1,234,567.891. Existing commas, spaces and underscores are removed first; the fraction is untouched.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `value` | `str` | Plain decimal number. |
+| `sep` | `str` (default `","`) | Separator text. |
+| `group` | `int` (default `3`) | Digits per group. |
+
+Returns `str`. Example: `num.add_thousands_separators("1234567.891")`
+
+Keywords: commas in numbers, format with commas, thousands, separator, comma, group, digits, format, number, commas
+
+## num.number_to_words
+
+`num.number_to_words(value: str, lang: str = "en", ordinal: bool = False) -> str`
+
+Spells a whole number as English words (1234 gives "one thousand two hundred thirty-four"). Supports negatives ("minus") and any size below 10^39 (up to undecillions); pass the number as a decimal string. Set ordinal for ordinal words ("first", "twenty-first").
+
+| Parameter | Type | Description |
+|---|---|---|
+| `value` | `str` | Integer, decimal string. |
+| `lang` | `str` (default `"en"`) | Language; only "en" is supported. One of: en. |
+| `ordinal` | `bool` (default `False`) | Return ordinal words (first, second, ...). |
+
+Returns `str`. Example: `num.number_to_words("1234")`
+
+Keywords: spell out number, number to text, say the number, number, words, spell, out, english, say, text, name, cardinal, ordinal, check, writing
+
+## num.scientific
+
+`num.scientific(value: str, digits: int = 3) -> str`
+
+Writes a number in scientific notation with `digits` digits after the point (123456789 with digits=3 gives 1.235e+8). Accepts decimals, fractions and exponents; works for huge integers.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `value` | `str` | Number. |
+| `digits` | `int` (default `3`) | Digits after the decimal point (0..200). |
+
+Returns `str`. Example: `num.scientific("123456789", 3)`
+
+Keywords: scientific, notation, exponent, e, standard, form, engineering, mantissa
+
 ## num.base_all
 
 `num.base_all(value: str, from_base: int = 0) -> Dict[str, str]`
@@ -162,22 +209,6 @@ Returns `str`. Example: `num.to_dec("255")`
 
 Keywords: dec, decimal, base10, convert, hex, binary, octal, todec
 
-## num.number_to_words
-
-`num.number_to_words(value: str, lang: str = "en", ordinal: bool = False) -> str`
-
-Spells a whole number as English words (1234 gives "one thousand two hundred thirty-four"). Supports negatives ("minus") and any size below 10^39 (up to undecillions); pass the number as a decimal string. Set ordinal for ordinal words ("first", "twenty-first").
-
-| Parameter | Type | Description |
-|---|---|---|
-| `value` | `str` | Integer, decimal string. |
-| `lang` | `str` (default `"en"`) | Language; only "en" is supported. One of: en. |
-| `ordinal` | `bool` (default `False`) | Return ordinal words (first, second, ...). |
-
-Returns `str`. Example: `num.number_to_words("1234")`
-
-Keywords: spell out number, number to text, say the number, number, words, spell, out, english, say, text, name, cardinal, ordinal, check, writing
-
 ## num.to_base
 
 `num.to_base(value: str, from_base: int = 10, to_base: int = 16) -> str`
@@ -280,22 +311,6 @@ Adds the English ordinal suffix to an integer: 1st, 2nd, 3rd, 4th, 11th, 12th, 1
 Returns `str`. Example: `num.ordinal("22")`
 
 Keywords: ordinal, suffix, 1st, 2nd, 3rd, 4th, th, st, nd, rd
-
-## num.add_thousands_separators
-
-`num.add_thousands_separators(value: str, sep: str = ",", group: int = 3) -> str`
-
-Groups the integer part of a plain decimal number into threes with a separator: 1234567.891 becomes 1,234,567.891. Existing commas, spaces and underscores are removed first; the fraction is untouched.
-
-| Parameter | Type | Description |
-|---|---|---|
-| `value` | `str` | Plain decimal number. |
-| `sep` | `str` (default `","`) | Separator text. |
-| `group` | `int` (default `3`) | Digits per group. |
-
-Returns `str`. Example: `num.add_thousands_separators("1234567.891")`
-
-Keywords: commas in numbers, format with commas, thousands, separator, comma, group, digits, format, number, commas
 
 ## num.nearest_float32
 
@@ -445,21 +460,6 @@ Normalises a formatted number to plain digits with a dot decimal point by removi
 Returns `str`. Example: `num.strip_separators("1,234,567.89")`
 
 Keywords: strip, remove, thousands, separators, commas, clean, number, normalize, parse, european
-
-## num.scientific
-
-`num.scientific(value: str, digits: int = 3) -> str`
-
-Writes a number in scientific notation with `digits` digits after the point (123456789 with digits=3 gives 1.235e+8). Accepts decimals, fractions and exponents; works for huge integers.
-
-| Parameter | Type | Description |
-|---|---|---|
-| `value` | `str` | Number. |
-| `digits` | `int` (default `3`) | Digits after the decimal point (0..200). |
-
-Returns `str`. Example: `num.scientific("123456789", 3)`
-
-Keywords: scientific, notation, exponent, e, standard, form, engineering, mantissa
 
 ## num.format_number
 

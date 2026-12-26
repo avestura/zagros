@@ -89,6 +89,7 @@ before writing the helper yourself.
 
 <!-- BEGIN GENERATED: cheatsheet -->
 
+- add thousands separators: `num.add_thousands_separators`
 - add time to a date: `dt.add`
 - add working days to a date: `dt.add_business_days`
 - append to a file: `fs.append_text` (needs fs.write)

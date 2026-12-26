@@ -376,6 +376,9 @@ func (p *toolsProvider) resolve(kw string) (toolSel, bool) {
 	if fam, ok := ix.famByKw[kw]; ok {
 		sel := p.familySel(fam, "")
 		sel.viaFamily, sel.explicit = true, true
+		if kw == "base" || kw == "bits" {
+			sel.prefer = kw
+		}
 		return sel, true
 	}
 	for _, a := range toolAliases {
@@ -485,10 +488,14 @@ func (p *toolsProvider) run(ctx context.Context, sel toolSel, rawInput string, a
 	if len(sel.funcs) == 0 {
 		return nil
 	}
-	// Scope lists put the variants of the typed keyword first.
-	if all && sel.prefer != "" {
+	// Keep explicit conversions and prefixed literals ahead of decimal formats.
+	prefer := sel.prefer
+	if fam.id == "num" && prefer == "" && hexLit.MatchString(in.text) {
+		prefer = "base"
+	}
+	if (all || sel.viaFamily) && prefer != "" {
 		sorted := append([]tools.Func(nil), funcs...)
-		sort.SliceStable(sorted, func(i, j int) bool { return matchesKw(sorted[i], sel.prefer) && !matchesKw(sorted[j], sel.prefer) })
+		sort.SliceStable(sorted, func(i, j int) bool { return matchesKw(sorted[i], prefer) && !matchesKw(sorted[j], prefer) })
 		funcs = sorted
 	}
 	limit := toolsRootRows
@@ -649,7 +656,7 @@ const scopeEntryMaxLen = 200
 type entryFamily struct{ id, label, sub string }
 
 var (
-	entryNumber = entryFamily{"num", "Number", "Bases, roman numerals, words, units... (Tab)"}
+	entryNumber = entryFamily{"num", "Number", "Thousands separators, words, scientific notation, bases... (Tab)"}
 	entryString = entryFamily{"text", "String", "Case, count, slug, reverse, compare... (Tab)"}
 	entryEncode = entryFamily{"encode", "Encode", "Base64, URL, HTML, hex, JWT and more, both ways (Tab)"}
 	entryHash   = entryFamily{"hash", "Hash", "MD5, SHA-1/256/512, CRC and other checksums (Tab)"}

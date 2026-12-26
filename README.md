@@ -53,6 +53,8 @@ go build -ldflags "-s -w -H=windowsgui" -o zagros.exe ./cmd/zagros
 | Type | Result |
 |---|---|
 | `fire` | Launch Firefox (fuzzy match) |
+| `winver` | Open About Windows to check the version and build |
+| `1000000` | Press Tab on Number to see `1,000,000`, `one million` and other formats. Enter copies the selected format. |
 | `2*(3+4)` | Calculator, Enter copies `14` |
 | `10 km in mi` | Unit converter |
 | `g zagros` | Web search with the `g` keyword |
